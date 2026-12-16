@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: Only your Founder Firebase Admin account can edit catalog or read all bookings
+    // Replace 'your-admin-email@gmail.com' with the email you create in Firebase Authentication
+    function isFounderAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && (
+          request.auth.token.email == 'your-admin-email@gmail.com'
+          || request.auth.token.admin == true
+        );
+    }
+
+    // Public App Catalog (services, courses, subscriptions, schedule, promos, payment links)
+    match /app_config/{docId} {
+      allow read: if true;
+      allow write: if isFounderAdmin();
+    }
+
+    // Bookings & Subscription Requests submitted by global clients
+    match /bookings/{bookingId} {
+      // Any client can submit a new booking
+      allow create: if request.resource.data.keys().hasAll(['clientName', 'whatsapp', 'itemTitle', 'createdAt']);
+      // Only Founder Admin can view, update status, or delete bookings
+      allow read, update, delete: if isFounderAdmin();
+    }
+  }
+}
