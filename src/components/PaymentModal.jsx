@@ -29,6 +29,7 @@ export default function PaymentModal({
   payments,
   referralBonus,
   sevaDonation,
+  promos = []
   onClose,
   onConfirmBooking
 }) {
