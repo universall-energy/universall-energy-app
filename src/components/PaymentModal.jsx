@@ -69,6 +69,32 @@ export default function PaymentModal({
   const orderRef = useMemo(() => `UEF${Date.now().toString().slice(-6)}`, []);
 
   const isDonation = item?.type === 'donation';
+  // Automatically apply Active Level 1 promo percentage (reverts to actual price when Paused)
+  const level1Promo = useMemo(() => {
+    return (promos || []).find(
+      (p) => p.active && (p.appliesTo === 'level1' || p.id === 'promo-l1')
+    );
+  }, [promos]);
+
+  const discountPercent = useMemo(() => {
+    if (!level1Promo || item?.type !== 'course') return 0;
+    const isLevel1 =
+      /level\s*1/i.test(item?.subTitle || '') || /level\s*1/i.test(item?.title || '');
+    if (!isLevel1) return 0;
+    if (Number(level1Promo.discountPercent) > 0) {
+      return Number(level1Promo.discountPercent);
+    }
+    const match = (level1Promo.title || '').match(/(\d+(?:\.\d+)?)\s*%/);
+    return match ? Number(match[1]) : 0;
+  }, [level1Promo, item?.type, item?.title, item?.subTitle]);
+
+  const baseInr = Number(item?.amountInr || 0);
+  const baseUsd = Number(item?.amountUsd || 0);
+  const discountedInr =
+    discountPercent > 0 ? Math.round(baseInr * (1 - discountPercent / 100)) : baseInr;
+  const discountedUsd =
+    discountPercent > 0 ? Math.round(baseUsd * (1 - discountPercent / 100)) : baseUsd;
+
   const canUseFloodRelief = Boolean(
     payments.floodReliefWaiverEnabled && item?.type === 'healing'
   );
@@ -78,13 +104,12 @@ export default function PaymentModal({
     ? parsedCustomInr
     : applyFloodRelief && canUseFloodRelief
     ? 0
-    : Number(item?.amountInr || 0);
+    : discountedInr;
   const effectiveUsd = isDonation
     ? parsedCustomUsd
     : applyFloodRelief && canUseFloodRelief
     ? 0
-    : Number(item?.amountUsd || 0);
-  const isFree = !isDonation && (currency === 'INR' ? effectiveInr === 0 : effectiveUsd === 0);
+    : discountedUsd;
 
   const upiUri = useMemo(() => {
     return buildUpiUri({
