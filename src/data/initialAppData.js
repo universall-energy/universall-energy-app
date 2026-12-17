@@ -29,7 +29,7 @@ export const DEFAULT_APP_DATA = {
     consultationFeeInr: 899,
     consultationFeeUsd: 10,
     floodReliefWaiverEnabled: true,
-    adminPin: '2806'
+    adminPin: '2328'
   },
   sevaDonation: {
     enabled: true,
