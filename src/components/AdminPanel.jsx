@@ -905,37 +905,50 @@ export default function AdminPanel({
           <div className="rounded-3xl border border-[#E5D8C3] bg-white p-5 space-y-3">
             <h3 className="text-xl font-bold text-[#1F1926]">Live Zoom / Google Meet Schedule</h3>
             <div className="space-y-2">
-              {appData.liveClasses.map((lc) => (
-                <div key={lc.id} className="rounded-2xl border border-[#EAE0CF] bg-[#FAF8F4] p-3 space-y-1.5">
-                  <div className="flex justify-between gap-2">
-                    <p className="text-xs font-bold text-[#1F1926]">{lc.title}</p>
-                    <button
-                      onClick={() =>
-                        notifySaved(
-                          { ...appData, liveClasses: appData.liveClasses.filter((x) => x.id !== lc.id) },
-                          'Live Class Removed'
-                        )
-                      }
-                      className="text-red-600"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <p className="text-[11px] text-[#6E6478]">{lc.dayTime}</p>
-                  <input
-                    type="url"
-                    value={lc.meetingUrl}
-                    onChange={(e) => {
-                      const liveClasses = appData.liveClasses.map((x) =>
-                        x.id === lc.id ? { ...x, meetingUrl: e.target.value } : x
-                      );
-                      onSaveAppData({ ...appData, liveClasses });
-                    }}
-                    placeholder="Paste Zoom / Google Meet URL"
-                    className="w-full rounded-lg border border-[#DFD3C0] bg-white px-2.5 py-1.5 text-xs"
-                  />
+              {liveClassDrafts.map((lc) => (
+              <div key={lc.id} className="rounded-2xl border border-[#EAE0CF] bg-[#FAF8F4] p-3 space-y-2">
+                <div className="flex justify-between gap-2">
+                  <p className="text-xs font-bold text-[#1F1926]">{lc.title}</p>
+                  <button
+                    onClick={() =>
+                      notifySaved(
+                        { ...appData, liveClasses: appData.liveClasses.filter((x) => x.id !== lc.id) },
+                        'Live Class Removed'
+                      )
+                    }
+                    className="text-red-600"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
-              ))}
+                <p className="text-[11px] text-[#6E6478]">{lc.dayTime}</p>
+                <input
+                  type="url"
+                  value={lc.meetingUrl || ''}
+                  onChange={(e) =>
+                    setLiveClassDrafts((prev) =>
+                      prev.map((x) =>
+                        x.id === lc.id ? { ...x, meetingUrl: e.target.value } : x
+                      )
+                    )
+                  }
+                  placeholder="Paste Zoom / Google Meet URL"
+                  className="w-full rounded-lg border border-[#DFD3C0] bg-white px-2.5 py-1.5 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    notifySaved(
+                      { ...appData, liveClasses: liveClassDrafts },
+                      'Google Meet Link Updated'
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#4A235A] px-3 py-1.5 text-[11px] font-bold text-white"
+                >
+                  <Save className="h-3.5 w-3.5" /> Save Link
+                </button>
+              </div>
+            ))}
             </div>
             <div className="pt-2 border-t border-[#EAE0CF] space-y-2">
               <p className="text-xs font-bold text-[#4A235A]">Add Live Class</p>
