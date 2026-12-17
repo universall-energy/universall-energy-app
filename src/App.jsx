@@ -949,15 +949,25 @@ useEffect(() => {
                         <Calendar className="h-3.5 w-3.5" /> {lc.dayTime}
                       </p>
                     </div>
-                    {lc.meetingUrl && (
-                      <a
-                        href={lc.meetingUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4A235A] hover:underline"
-                      >
-                        Join Live Room <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
+                   {lc.meetingUrl && (
+                      isActiveSubscriber ? (
+                        <a
+                          href={lc.meetingUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4A235A] hover:underline"
+                        >
+                          Join Live Room <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setMemberAuthModal('login')}
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8E6418] hover:underline"
+                        >
+                          <Lock className="h-3.5 w-3.5" /> Subscribers Only · Login to Join
+                        </button>
+                      )
                     )}
                   </div>
                 ))}
