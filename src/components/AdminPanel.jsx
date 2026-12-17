@@ -381,35 +381,67 @@ export default function AdminPanel({
           <div className="rounded-3xl border border-[#E5D8C3] bg-white p-5 space-y-4">
             <h3 className="text-xl font-bold text-[#1F1926]">Promotional Banners &amp; Brand Logo</h3>
             <div className="space-y-2.5">
-              {appData.promos.map((p) => (
-                <div
-                  key={p.id}
-                  className="flex items-start justify-between gap-3 rounded-2xl border border-[#EAE0CF] bg-[#FAF8F4] p-3"
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#4A235A]">{p.badge}</p>
-                    <p className="text-xs font-semibold text-[#1F1926]">{p.title}</p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      const next = {
+             {appData.promos.map((p) => (
+            <div
+              key={p.id}
+              className="rounded-2xl border border-[#EAE0CF] bg-[#FAF8F4] p-3 space-y-2.5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 space-y-2 min-w-0">
+                  <input
+                    type="text"
+                    value={p.badge}
+                    onChange={(e) =>
+                      setAppData({
                         ...appData,
                         promos: appData.promos.map((x) =>
-                          x.id === p.id ? { ...x, active: !x.active } : x
+                          x.id === p.id ? { ...x, badge: e.target.value } : x
                         )
-                      };
-                      notifySaved(next, p.active ? 'Promo Hidden' : 'Promo Activated');
-                    }}
-                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${
-                      p.active
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-gray-200 text-gray-600'
-                    }`}
-                  >
-                    {p.active ? 'Active' : 'Paused'}
-                  </button>
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#DFD3C0] bg-white px-3 py-1.5 text-xs font-bold text-[#4A235A] focus:border-[#4A235A] focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={p.title}
+                    onChange={(e) =>
+                      setAppData({
+                        ...appData,
+                        promos: appData.promos.map((x) =>
+                          x.id === p.id ? { ...x, title: e.target.value } : x
+                        )
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#DFD3C0] bg-white px-3 py-1.5 text-xs font-semibold text-[#1F1926] focus:border-[#4A235A] focus:outline-none"
+                  />
                 </div>
-              ))}
+                <button
+                  onClick={() => {
+                    const next = {
+                      ...appData,
+                      promos: appData.promos.map((x) =>
+                        x.id === p.id ? { ...x, active: !x.active } : x
+                      )
+                    };
+                    notifySaved(next, p.active ? 'Promo Hidden' : 'Promo Activated');
+                  }}
+                  className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${
+                    p.active
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-gray-200 text-gray-600'
+                  }`}
+                >
+                  {p.active ? 'Active' : 'Hidden'}
+                </button>
+              </div>
+              <button
+                onClick={() => notifySaved(appData, 'Promo Offer Saved & Published')}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#4A235A] px-3.5 py-1.5 text-[11px] font-bold text-white"
+              >
+                <Save className="h-3.5 w-3.5" /> Save Offer
+              </button>
+            </div>
+          ))}
             </div>
 
             <div className="rounded-2xl border border-[#EBD493] bg-[#FCF8EC] p-3.5 space-y-2.5">
