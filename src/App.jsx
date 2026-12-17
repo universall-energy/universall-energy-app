@@ -1107,6 +1107,7 @@ useEffect(() => {
           payments={appData.payments}
           referralBonus={appData.referralBonus}
           sevaDonation={appData.sevaDonation}
+          promos={appData.promos}
           onClose={() => setCheckoutItem(null)}
           onConfirmBooking={handleConfirmBooking}
         />
