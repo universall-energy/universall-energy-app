@@ -105,6 +105,11 @@ export default function AdminPanel({
   useEffect(() => {
     setPromoDrafts(appData.promos || []);
   }, [appData.promos]);
+  const [liveClassDrafts, setLiveClassDrafts] = useState(appData.liveClasses || []);
+
+  useEffect(() => {
+    setLiveClassDrafts(appData.liveClasses || []);
+  }, [appData.liveClasses]);
 
   useEffect(() => {
     const unsub = subscribeAllMembers(Boolean(firebaseUser), setMembers);
