@@ -27,6 +27,8 @@ import InstallBanner from './components/InstallBanner';
 import MeditationTimer from './components/MeditationTimer';
 import PaymentModal from './components/PaymentModal';
 import AdminPanel from './components/AdminPanel';
+import MemberAuthModal from './components/MemberAuthModal';
+import { subscribeMemberProfile, logoutMemberAccount } from './services/memberAuth';
 import { DEFAULT_APP_DATA } from './data/initialAppData';
 import {
   subscribeAppData,
@@ -86,8 +88,12 @@ export default function App() {
   const [bookings, setBookings] = useState([]);
   const [referrerName, setReferrerName] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [memberProfile, setMemberProfile] = useState(null);
+  const [memberAuthModal, setMemberAuthModal] = useState(null); // null | 'login' | 'signup'
+  const isFounderEmail = firebaseUser?.email === 'biswajitwin1@gmail.com';
+  const isActiveSubscriber = Boolean(memberProfile?.isSubscriber);
 
-  const showAdminEntry = ownerAdminEnabled || Boolean(firebaseUser);
+  const showAdminEntry = ownerAdminEnabled || isFounderEmail;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-font-scale', FONT_SCALES[fontScaleIdx]);
@@ -121,7 +127,14 @@ export default function App() {
     const unsub = subscribeCloudBookings(Boolean(firebaseUser), setBookings);
     return () => unsub?.();
   }, [firebaseUser]);
-
+useEffect(() => {
+    if (!firebaseUser) {
+      setMemberProfile(null);
+      return;
+    }
+    const unsub = subscribeMemberProfile(firebaseUser.uid, setMemberProfile);
+    return () => unsub?.();
+  }, [firebaseUser]);
   const activeLevel1Discount = useMemo(() => {
     const promo = appData.promos.find((p) => p.active && p.appliesTo === 'level1');
     return promo ? Number(promo.discountPercent || 0) : 0;
@@ -192,16 +205,17 @@ export default function App() {
       typeof window !== 'undefined' && window.location.origin.startsWith('http')
         ? window.location.origin
         : 'https://app.universallenergyfoundation.com';
-    const refTag = referrerName.trim()
-      ? `Mention my name (${referrerName.trim()}) in the "Referred By" field when subscribing!`
+    const refCode = memberProfile?.referralCode || '';
+    const refTag = refCode
+      ? `Use my referral code (${refCode}) when creating your account & subscribing!`
       : 'Mention my name in the "Referred By" field when subscribing!';
     return [
       'Namaste! Join me for daily Guided Live Meditation, Yoga & Pregnancy Wellness with Master Biswajit P Acharjee (Universall Energy Foundation).',
       'Plans start at ₹499/month (India) / $14.99/month (Global) with live Zoom/Meet sessions and recordings.',
       `New Year 2027 Bonus: ${refTag}`,
-      `Open App: ${appUrl}`
+      `Open App: ${appUrl}${refCode ? `?ref=${refCode}` : ''}`
     ].join('\n\n');
-  }, [referrerName]);
+  }, [memberProfile]);
 
   const referralWhatsAppShareUrl = `https://wa.me/?text=${encodeURIComponent(referralInviteMessage)}`;
 
@@ -818,19 +832,24 @@ export default function App() {
                   ))}
                 </div>
 
-                <div className="rounded-2xl border border-[#EAE0CF] bg-white p-4 space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
-                    <div>
-                      <label className="block text-xs font-bold text-[#342C3D] mb-1">
-                        Your Name or WhatsApp (Optional — personalizes your invite)
-                      </label>
-                      <input
-                        type="text"
-                        value={referrerName}
-                        onChange={(e) => setReferrerName(e.target.value)}
-                        placeholder="e.g., Priya Sharma"
-                        className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF8F4] px-3.5 py-2 text-sm text-[#1F1926] focus:border-[#4A235A] focus:outline-none"
-                      />
+       {isActiveSubscriber ? (
+                  <div className="rounded-2xl border border-emerald-200 bg-white p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold text-emerald-700">
+                          Verified Subscriber: {memberProfile.fullName}
+                        </p>
+                        <p className="text-sm font-bold text-[#4A235A]">
+                          Your Referral Code: <span className="font-mono">{memberProfile.referralCode}</span>
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={logoutMemberAccount}
+                        className="rounded-lg border border-[#DFD3C0] px-3 py-1 text-xs font-bold text-[#433A4D] hover:bg-[#FAF8F4]"
+                      >
+                        Log Out
+                      </button>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <a
@@ -852,16 +871,51 @@ export default function App() {
                         }}
                         className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#4A235A] bg-white px-4 py-2.5 text-xs font-bold text-[#4A235A] hover:bg-[#F7F1FA] transition"
                       >
-                        {copiedInvite ? (
-                          <Check className="h-4 w-4 text-emerald-600" />
-                        ) : (
-                          <Copy className="h-4 w-4" />
-                        )}
+                        {copiedInvite ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
                         {copiedInvite ? 'Invite Copied!' : 'Copy Invite'}
                       </button>
                     </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="rounded-2xl border border-[#EBD493] bg-white p-4 space-y-3 text-center">
+                    <p className="text-sm font-bold text-[#1F1926]">
+                      {firebaseUser && memberProfile
+                        ? 'Your account is pending subscription activation.'
+                        : 'Subscribe first to unlock your personal referral link & rewards.'}
+                    </p>
+                    <p className="text-xs text-[#594F63]">
+                      {firebaseUser && memberProfile
+                        ? 'Once your subscription payment is confirmed, your Refer button unlocks automatically.'
+                        : 'Only active subscribers can refer friends. Subscribe to a wellness plan first, or log in to your subscriber account.'}
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                        className="rounded-xl bg-[#4A235A] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#3A1B47]"
+                      >
+                        Subscribe Now
+                      </button>
+                      {!firebaseUser ? (
+                        <button
+                          type="button"
+                          onClick={() => setMemberAuthModal('login')}
+                          className="rounded-xl border border-[#4A235A] bg-white px-5 py-2.5 text-xs font-bold text-[#4A235A] hover:bg-[#F7F1FA]"
+                        >
+                          Member Login / Sign Up
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={logoutMemberAccount}
+                          className="rounded-xl border border-[#DFD3C0] px-4 py-2.5 text-xs font-bold text-[#433A4D]"
+                        >
+                          Log Out
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
               </section>
             )}
 
@@ -1055,6 +1109,12 @@ export default function App() {
           sevaDonation={appData.sevaDonation}
           onClose={() => setCheckoutItem(null)}
           onConfirmBooking={handleConfirmBooking}
+        />
+      )}
+      {memberAuthModal && (
+        <MemberAuthModal
+          initialMode={memberAuthModal}
+          onClose={() => setMemberAuthModal(null)}
         />
       )}
     </div>
