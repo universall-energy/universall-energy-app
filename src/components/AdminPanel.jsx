@@ -908,7 +908,19 @@ export default function AdminPanel({
               {liveClassDrafts.map((lc) => (
               <div key={lc.id} className="rounded-2xl border border-[#EAE0CF] bg-[#FAF8F4] p-3 space-y-2">
                 <div className="flex justify-between gap-2">
-                  <p className="text-xs font-bold text-[#1F1926]">{lc.title}</p>
+                  <input
+                    type="text"
+                    value={lc.title || ''}
+                    onChange={(e) =>
+                      setLiveClassDrafts((prev) =>
+                        prev.map((x) =>
+                          x.id === lc.id ? { ...x, title: e.target.value } : x
+                        )
+                      )
+                    }
+                    placeholder="Class Title"
+                    className="flex-1 rounded-lg border border-[#DFD3C0] bg-white px-2.5 py-1 text-xs font-bold text-[#1F1926]"
+                  />
                   <button
                     onClick={() =>
                       notifySaved(
