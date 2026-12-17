@@ -110,13 +110,13 @@ export default function AdminPanel({
 
   const handlePinUnlock = (e) => {
     e.preventDefault();
-    const expected = appData.payments.adminPin || '2806';
+    const expected = appData.payments.adminPin || '2328';
     if (pinInput.trim() === String(expected)) {
       setAuthError('');
       setPinInput('');
       onUnlock();
     } else {
-      setAuthError('Incorrect Admin PIN. Default PIN is 2806.');
+      setAuthError('Incorrect Admin PIN.');
     }
   };
 
@@ -189,14 +189,14 @@ export default function AdminPanel({
         ) : (
           <form onSubmit={handlePinUnlock} className="space-y-3">
             <p className="rounded-xl bg-[#FCF8EC] border border-[#EBD493] px-3 py-2 text-xs text-[#7D5814]">
-              Local Mode active (connect Firebase in <code>src/firebaseConfig.js</code> for global sync). Default PIN: <strong>2806</strong>
+              Local Mode active (connect Firebase in <code>src/firebaseConfig.js</code> for global sync).
             </p>
             <input
               type="password"
               inputMode="numeric"
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
-              placeholder="Enter Admin PIN (2806)"
+              placeholder="Enter Admin PIN"
               className="w-full rounded-xl border border-[#DFD3C0] bg-[#FAF8F4] px-3.5 py-2.5 text-center text-base font-bold tracking-widest"
             />
             <button
@@ -350,7 +350,7 @@ export default function AdminPanel({
                 <label className="block text-xs font-bold text-[#433A4D] mb-1">Local Admin PIN</label>
                 <input
                   type="text"
-                  value={appData.payments.adminPin || '2806'}
+                  value={appData.payments.adminPin || '2328'}
                   onChange={(e) =>
                     onSaveAppData({
                       ...appData,
