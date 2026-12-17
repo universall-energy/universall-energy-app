@@ -921,7 +921,19 @@ export default function AdminPanel({
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <p className="text-[11px] text-[#6E6478]">{lc.dayTime}</p>
+                <input
+                  type="text"
+                  value={lc.dayTime || ''}
+                  onChange={(e) =>
+                    setLiveClassDrafts((prev) =>
+                      prev.map((x) =>
+                        x.id === lc.id ? { ...x, dayTime: e.target.value } : x
+                      )
+                    )
+                  }
+                  placeholder="Days & Time (e.g., Mon – Fri · 6:30 AM IST)"
+                  className="w-full rounded-lg border border-[#DFD3C0] bg-white px-2.5 py-1.5 text-xs"
+                />
                 <input
                   type="url"
                   value={lc.meetingUrl || ''}
