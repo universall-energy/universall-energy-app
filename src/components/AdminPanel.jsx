@@ -386,72 +386,7 @@ export default function AdminPanel({
           <div className="rounded-3xl border border-[#E5D8C3] bg-white p-5 space-y-4">
             <h3 className="text-xl font-bold text-[#1F1926]">Promotional Banners &amp; Brand Logo</h3>
             <div className="space-y-2.5">
-            {promoDrafts.map((p) => (
-  <div
-    key={p.id}
-    className="rounded-2xl border border-[#EAE0CF] bg-[#FAF8F4] p-3 space-y-2.5"
-  >
-    <div className="flex items-start justify-between gap-3">
-      <div className="flex-1 space-y-2 min-w-0">
-        <input
-          type="text"
-          value={p.badge}
-          onChange={(e) =>
-            setPromoDrafts((prev) =>
-              prev.map((x) =>
-                x.id === p.id ? { ...x, badge: e.target.value } : x
-              )
-            )
-          }
-          className="w-full rounded-xl border border-[#DFD3C0] bg-white px-3 py-1.5 text-xs font-bold text-[#4A235A] focus:border-[#4A235A] focus:outline-none"
-        />
-        <input
-          type="text"
-          value={p.title}
-          onChange={(e) =>
-            setPromoDrafts((prev) =>
-              prev.map((x) =>
-                x.id === p.id ? { ...x, title: e.target.value } : x
-              )
-            )
-          }
-          className="w-full rounded-xl border border-[#DFD3C0] bg-white px-3 py-1.5 text-xs font-semibold text-[#1F1926] focus:border-[#4A235A] focus:outline-none"
-        />
-      </div>
-      <button
-        onClick={() => {
-          const nextPromos = promoDrafts.map((x) =>
-            x.id === p.id ? { ...x, active: !x.active } : x
-          );
-          setPromoDrafts(nextPromos);
-          notifySaved(
-            { ...appData, promos: nextPromos },
-            p.active ? 'Promo Paused' : 'Promo Activated'
-          );
-        }}
-        className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${
-          p.active
-            ? 'bg-emerald-100 text-emerald-700'
-            : 'bg-gray-200 text-gray-600'
-        }`}
-      >
-        {p.active ? 'Active' : 'Paused'}
-      </button>
-    </div>
-    <button
-      onClick={() =>
-        notifySaved(
-          { ...appData, promos: promoDrafts },
-          'Promo Offer Saved & Published'
-        )
-      }
-      className="inline-flex items-center gap-1.5 rounded-xl bg-[#4A235A] px-3.5 py-1.5 text-[11px] font-bold text-white"
-    >
-      <Save className="h-3.5 w-3.5" /> Save Offer
-    </button>
-  </div>
-))}
-          ))}
+            
             </div>
 
             <div className="rounded-2xl border border-[#EBD493] bg-[#FCF8EC] p-3.5 space-y-2.5">
