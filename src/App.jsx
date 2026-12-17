@@ -38,6 +38,7 @@ import {
 import { formatPrice, buildWhatsAppLink } from './services/paymentHelpers';
 
 const FONT_SCALES = ['md', 'lg', 'xl'];
+const OWNER_ADMIN_STORAGE_KEY = 'uef_owner_admin';
 
 export default function App() {
   const [appData, setAppData] = useState(DEFAULT_APP_DATA);
@@ -62,6 +63,23 @@ export default function App() {
       return false;
     }
   });
+  const [ownerAdminEnabled, setOwnerAdminEnabled] = useState(() => {
+    try {
+      if (typeof window === 'undefined') return false;
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('owner') === '1') {
+        localStorage.setItem(OWNER_ADMIN_STORAGE_KEY, 'true');
+        params.delete('owner');
+        const nextQuery = params.toString();
+        const cleanUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`;
+        window.history.replaceState({}, '', cleanUrl);
+        return true;
+      }
+      return localStorage.getItem(OWNER_ADMIN_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [checkoutItem, setCheckoutItem] = useState(null);
   const [adminUnlocked, setAdminUnlocked] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState(null);
@@ -69,15 +87,29 @@ export default function App() {
   const [referrerName, setReferrerName] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
 
+  const showAdminEntry = ownerAdminEnabled || Boolean(firebaseUser);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-font-scale', FONT_SCALES[fontScaleIdx]);
   }, [fontScaleIdx]);
 
   useEffect(() => {
+    if (!showAdminEntry && activeTab === 'admin') {
+      setActiveTab('home');
+    }
+  }, [showAdminEntry, activeTab]);
+
+  useEffect(() => {
     const unsubData = subscribeAppData(setAppData, setSyncStatus);
     const unsubAuth = subscribeAuthUser((u) => {
       setFirebaseUser(u);
-      if (u) setAdminUnlocked(true);
+      if (u) {
+        setOwnerAdminEnabled(true);
+        try {
+          localStorage.setItem(OWNER_ADMIN_STORAGE_KEY, 'true');
+        } catch {}
+        setAdminUnlocked(true);
+      }
     });
     return () => {
       unsubData?.();
@@ -151,7 +183,7 @@ export default function App() {
     });
   };
 
-    const directWhatsAppUrl = buildWhatsAppLink(appData.payments.whatsappNumber, [
+  const directWhatsAppUrl = buildWhatsAppLink(appData.payments.whatsappNumber, [
     'Namaste Master Biswajit! I am reaching out from the Universall Energy Foundation App.'
   ]);
 
@@ -172,6 +204,19 @@ export default function App() {
   }, [referrerName]);
 
   const referralWhatsAppShareUrl = `https://wa.me/?text=${encodeURIComponent(referralInviteMessage)}`;
+
+  const bottomNavItems = useMemo(() => {
+    const base = [
+      { id: 'home', label: 'Home', icon: Home },
+      { id: 'healing', label: 'Healing', icon: Sparkles },
+      { id: 'courses', label: 'Courses', icon: GraduationCap },
+      { id: 'sanctuary', label: 'Meditation', icon: Heart }
+    ];
+    if (showAdminEntry) {
+      base.push({ id: 'admin', label: 'Admin', icon: Lock });
+    }
+    return base;
+  }, [showAdminEntry]);
 
   return (
     <div className="min-h-screen bg-[#FAF8F4] text-[#1F1926] pb-24">
@@ -223,18 +268,20 @@ export default function App() {
               </button>
             </div>
 
-            {/* Founder Admin Lock */}
-            <button
-              onClick={() => setActiveTab('admin')}
-              aria-label="Admin Mode"
-              className={`rounded-xl border p-2 transition ${
-                activeTab === 'admin'
-                  ? 'border-[#4A235A] bg-[#4A235A] text-white'
-                  : 'border-[#DFD3C0] bg-[#FAF8F4] text-[#4A235A] hover:bg-[#F7F1FA]'
-              }`}
-            >
-              <Lock className="h-4 w-4" />
-            </button>
+            {/* Founder Admin Lock (Visible only on owner device) */}
+            {showAdminEntry && (
+              <button
+                onClick={() => setActiveTab('admin')}
+                aria-label="Admin Mode"
+                className={`rounded-xl border p-2 transition ${
+                  activeTab === 'admin'
+                    ? 'border-[#4A235A] bg-[#4A235A] text-white'
+                    : 'border-[#DFD3C0] bg-[#FAF8F4] text-[#4A235A] hover:bg-[#F7F1FA]'
+                }`}
+              >
+                <Lock className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -953,7 +1000,7 @@ export default function App() {
         )}
 
         {/* ==================== ADMIN TAB ==================== */}
-        {activeTab === 'admin' && (
+        {activeTab === 'admin' && showAdminEntry && (
           <AdminPanel
             appData={appData}
             onSaveAppData={handleSaveAppData}
@@ -969,14 +1016,12 @@ export default function App() {
 
       {/* BOTTOM APP NAVIGATION BAR */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#EAE0CF] bg-white/95 backdrop-blur-md safe-bottom">
-        <div className="mx-auto grid max-w-2xl grid-cols-5 px-2 py-1.5">
-          {[
-            { id: 'home', label: 'Home', icon: Home },
-            { id: 'healing', label: 'Healing', icon: Sparkles },
-            { id: 'courses', label: 'Courses', icon: GraduationCap },
-            { id: 'sanctuary', label: 'Meditation', icon: Heart },
-            { id: 'admin', label: 'Admin', icon: Lock }
-          ].map((nav) => {
+        <div
+          className={`mx-auto grid max-w-2xl px-2 py-1.5 ${
+            bottomNavItems.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
+          }`}
+        >
+          {bottomNavItems.map((nav) => {
             const Icon = nav.icon;
             const active = activeTab === nav.id;
             return (
