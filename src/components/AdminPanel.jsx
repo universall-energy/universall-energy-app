@@ -423,7 +423,7 @@ export default function AdminPanel({
                         x.id === p.id ? { ...x, active: !x.active } : x
                       )
                     };
-                    notifySaved(next, p.active ? 'Promo Hidden' : 'Promo Activated');
+                    notifySaved(next, p.active ? 'Promo Paused' : 'Promo Activated');
                   }}
                   className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${
                     p.active
@@ -431,7 +431,7 @@ export default function AdminPanel({
                       : 'bg-gray-200 text-gray-600'
                   }`}
                 >
-                  {p.active ? 'Active' : 'Hidden'}
+                  {p.active ? 'Active' : 'Paused'}
                 </button>
               </div>
               <button
