@@ -414,19 +414,7 @@ export default function AdminPanel({
                     }
                     className="w-full rounded-xl border border-[#DFD3C0] bg-white px-3 py-1.5 text-xs font-semibold text-[#1F1926] focus:border-[#4A235A] focus:outline-none"
                   />
-                  <input
-                    type="text"
-                    value={p.title}
-                    onChange={(e) =>
-                      setAppData({
-                        ...appData,
-                        promos: appData.promos.map((x) =>
-                          x.id === p.id ? { ...x, title: e.target.value } : x
-                        )
-                      })
-                    }
-                    className="w-full rounded-xl border border-[#DFD3C0] bg-white px-3 py-1.5 text-xs font-semibold text-[#1F1926] focus:border-[#4A235A] focus:outline-none"
-                  />
+                
                 </div>
                 <button
                   onClick={() => {
