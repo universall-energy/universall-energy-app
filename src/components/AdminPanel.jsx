@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Lock,
   Unlock,
@@ -25,6 +25,7 @@ import {
   updateBookingStatus,
   deleteBookingRecord
 } from '../services/cloudSync';
+import { subscribeAllMembers, toggleMemberSubscription } from '../services/memberAuth';
 import { DEFAULT_APP_DATA } from '../data/initialAppData';
 
 const TABS = [
@@ -32,6 +33,7 @@ const TABS = [
   { id: 'modalities', label: '16 Modalities' },
   { id: 'courses', label: 'Courses & Fees' },
   { id: 'subscriptions', label: 'Memberships' },
+  { id: 'subscribers', label: 'Subscribers' },
   { id: 'classes', label: 'Live & Library' },
   { id: 'bookings', label: 'Bookings' },
   { id: 'ai-sync', label: 'AI Updates & Sync' }
@@ -96,6 +98,13 @@ export default function AdminPanel({
     mediaUrl: '',
     description: ''
   });
+
+  const [members, setMembers] = useState([]);
+
+  useEffect(() => {
+    const unsub = subscribeAllMembers(Boolean(firebaseUser), setMembers);
+    return () => unsub?.();
+  }, [firebaseUser]);
 
   const notifySaved = async (nextData, label = 'Saved & Synced!') => {
     setSavingMsg('Saving...');
@@ -1012,7 +1021,53 @@ export default function AdminPanel({
           </div>
         </div>
       )}
-
+{/* TAB: REGISTERED SUBSCRIBERS */}
+      {activeTab === 'subscribers' && (
+        <div className="space-y-3">
+          {members.length === 0 ? (
+            <div className="rounded-3xl border border-[#E5D8C3] bg-white p-8 text-center text-sm text-[#6E6478]">
+              No customer accounts yet. Once customers sign up in the app, they appear here so you can activate their subscription &amp; referral link in 1 click.
+            </div>
+          ) : (
+            members.map((m) => (
+              <div
+                key={m.uid}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5D8C3] bg-white p-4"
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-bold text-sm text-[#1F1926]">{m.fullName || 'Member'}</h4>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        m.isSubscriber
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {m.isSubscriber ? 'Active Subscriber' : 'Pending / Non-Subscriber'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#594F63]">{m.email} · {m.whatsapp}</p>
+                  <p className="text-[11px] text-[#6E6478]">
+                    Referral Code: <strong>{m.referralCode}</strong>
+                    {m.referredBy ? ` · Referred by: ${m.referredBy}` : ''}
+                  </p>
+                </div>
+                <button
+                  onClick={() => toggleMemberSubscription(m.uid, !m.isSubscriber, 'Monthly Wellness')}
+                  className={`rounded-xl px-4 py-2 text-xs font-bold text-white transition ${
+                    m.isSubscriber
+                      ? 'bg-red-600 hover:bg-red-700'
+                      : 'bg-emerald-700 hover:bg-emerald-800'
+                  }`}
+                >
+                  {m.isSubscriber ? 'Deactivate' : 'Activate Subscriber'}
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      )}
       {/* TAB 6: INCOMING BOOKINGS */}
       {activeTab === 'bookings' && (
         <div className="space-y-3">
