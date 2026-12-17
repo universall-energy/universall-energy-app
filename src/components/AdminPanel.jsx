@@ -392,7 +392,7 @@ export default function AdminPanel({
                     type="text"
                     value={p.badge}
                     onChange={(e) =>
-                      setAppData({
+                      onSaveAppData({
                         ...appData,
                         promos: appData.promos.map((x) =>
                           x.id === p.id ? { ...x, badge: e.target.value } : x
@@ -400,6 +400,19 @@ export default function AdminPanel({
                       })
                     }
                     className="w-full rounded-xl border border-[#DFD3C0] bg-white px-3 py-1.5 text-xs font-bold text-[#4A235A] focus:border-[#4A235A] focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={p.title}
+                    onChange={(e) =>
+                      onSaveAppData({
+                        ...appData,
+                        promos: appData.promos.map((x) =>
+                          x.id === p.id ? { ...x, title: e.target.value } : x
+                        )
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#DFD3C0] bg-white px-3 py-1.5 text-xs font-semibold text-[#1F1926] focus:border-[#4A235A] focus:outline-none"
                   />
                   <input
                     type="text"
