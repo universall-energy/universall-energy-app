@@ -136,9 +136,16 @@ useEffect(() => {
     return () => unsub?.();
   }, [firebaseUser]);
   const activeLevel1Discount = useMemo(() => {
-    const promo = appData.promos.find((p) => p.active && p.appliesTo === 'level1');
-    return promo ? Number(promo.discountPercent || 0) : 0;
-  }, [appData.promos]);
+  const promo = appData.promos.find(
+    (p) => p.active && (p.appliesTo === 'level1' || /level\s*1/i.test(`${p.title || ''} ${p.badge || ''}`))
+  );
+  if (!promo) return 0;
+  if (promo.discountPercent != null && promo.discountPercent !== '') {
+    return Number(promo.discountPercent) || 0;
+  }
+  const match = String(promo.title || '').match(/(\d+(?:\.\d+)?)\s*%/);
+  return match ? parseFloat(match[1]) : 0;
+}, [appData.promos]);
 
   const filteredModalities = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
